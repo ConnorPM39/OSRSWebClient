@@ -1,50 +1,74 @@
 <!DOCTYPE html>
+<!-- The line above tells the browser this is a modern HTML5 page. It must come first. -->
+<!-- The root of the page. lang="en" tells browsers and screen readers it's in English. -->
 <html lang="en">
+<!-- The <head> holds information about the page. None of it shows up on the page itself. -->
 <head>
+  <!-- Use UTF-8 text encoding, so characters like · and — display correctly. -->
   <meta charset="UTF-8">
+  <!-- Makes the page fit phone screens instead of showing a zoomed-out desktop view. -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The text shown on the browser tab. -->
   <title>OSRS Stats</title>
+  <!-- Load our stylesheet, which holds all the colors, layout and animations. -->
   <link rel="stylesheet" href="styles.css">
 </head>
+<!-- The <body> is everything visible on the page. -->
 <body>
+  <!-- The top section: page title and search box. class="search" is used by styles.css to center it. -->
   <header class="search">
     <h1>OSRS Stats</h1>
+    <!-- The search form. app.js finds it by id="search-form" and runs the lookup when it's submitted. -->
     <form id="search-form">
+      <!-- A label for screen readers. It's hidden visually, and for="player-name" links it to the input below. -->
       <label for="player-name" class="visually-hidden">Character name</label>
+      <!-- The text box for the character name. maxlength="12" matches the OSRS name limit,
+           placeholder is the grey hint text, and required stops an empty search. -->
       <input id="player-name" name="player" type="text" maxlength="12"
              placeholder="Enter a character name" autocomplete="off" required>
+      <!-- type="submit" makes this button (or pressing Enter) submit the form. -->
       <button type="submit">Look up</button>
       <!-- <button type="button" id="demo-button" class="secondary">Try demo data</button> -->
     </form>
+    <!-- Shows messages like "Looking up..." or errors. role="status" makes screen readers announce changes. -->
     <p id="status" role="status"></p>
   </header>
 
+  <!-- The results area. The "hidden" attribute keeps it invisible until app.js shows it after a lookup. -->
   <main id="results" hidden>
+    <!-- app.js fills these in with the player's name and their total level, XP and rank. -->
     <h2 id="player-title"></h2>
     <p id="overall"></p>
 
     <!-- The view bar. Skill views only change the text in each tile, so colors and effects stay. -->
+    <!-- Each button's data-view="..." tells app.js which view to switch to. aria-selected marks
+         the active tab, and styles.css highlights whichever one is "true". -->
     <nav class="tabs" role="tablist">
       <button role="tab" data-view="level" aria-selected="true">Levels</button>
       <button role="tab" data-view="rank" aria-selected="false">Ranks</button>
       <button role="tab" data-view="xp" aria-selected="false">XP</button>
       <button role="tab" data-view="bosses" aria-selected="false">Bosses</button>
+      <!-- &amp; is how you write an "&" in HTML. -->
       <button role="tab" data-view="activities" aria-selected="false">Clues &amp; Minigames</button>
       <button role="tab" data-view="collection" aria-selected="false">Collection Log</button>
     </nav>
 
+    <!-- Skills panel: an empty grid that app.js fills with the 24 skill tiles. -->
     <section id="skills-panel" class="panel">
       <div id="skill-grid" class="skill-grid" data-view="level"></div>
     </section>
 
+    <!-- Bosses panel: starts hidden. app.js adds one <li> per boss to this list. -->
     <section id="bosses-panel" class="panel" hidden>
       <ul id="boss-list" class="score-list"></ul>
     </section>
 
+    <!-- Clues & minigames panel: works the same way as the bosses panel. -->
     <section id="activities-panel" class="panel" hidden>
       <ul id="activity-list" class="score-list"></ul>
     </section>
 
+    <!-- Collection log panel: app.js puts the count and rank in the card, and the note explains the limits. -->
     <section id="collection-panel" class="panel" hidden>
       <div id="collection-summary" class="collection-card"></div>
       <p class="note">The official hiscores only publish your total collection log count.
@@ -52,6 +76,7 @@
     </section>
   </main>
 
+  <!-- Load our JavaScript last, so all the elements above already exist when it looks for them. -->
   <script src="app.js"></script>
 </body>
 </html>
