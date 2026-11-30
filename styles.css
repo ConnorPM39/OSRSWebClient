@@ -1,5 +1,7 @@
 /* ---------- Theme ----------
    Change these variables to restyle the whole page. */
+/* :root is the whole page. Variables (custom properties) start with -- and are used
+   anywhere below with var(--name), so changing one value here changes it everywhere. */
 :root {
   --page-bg: #1b1712;
   --panel-bg: #2b251d;
@@ -20,16 +22,23 @@
   --band-7: #2a5db0; /* blue */
   --band-8: #4b3a9e; /* indigo */
   --band-9: #7a3aa8; /* violet */
+  /* The dark tile color behind a 99's icon. */
   --band-max: #1e1a14;
 
   /* Wave speed: how long each step of the diagonal takes. */
   --wave-step: 90ms;
 }
 
+/* * matches every element. border-box makes width and height include padding and borders,
+   which makes sizes much easier to predict. */
 * { box-sizing: border-box; }
 
+/* The whole page: dark background, light text, and everything stacked in a centered column.
+   display: flex with flex-direction: column stacks children top to bottom, and
+   align-items: center centers them left to right. */
 body {
   margin: 0;
+  /* At least as tall as the browser window (vh = viewport height). */
   min-height: 100vh;
   background: var(--page-bg);
   color: var(--text);
@@ -37,9 +46,11 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* 2rem of space at the top and bottom, 1rem at the sides. rem is relative to the base font size. */
   padding: 2rem 1rem;
 }
 
+/* Hides something visually but keeps it readable by screen readers, by shrinking it to 1px and clipping it. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -49,9 +60,12 @@ body {
 }
 
 /* ---------- Search ---------- */
+/* Center the header text, and color the title with the accent gold. */
 .search { text-align: center; }
 .search h1 { color: var(--accent); margin-top: 0; }
 
+/* Lay the input and buttons out in a row. flex-wrap lets them drop to a new line on
+   narrow screens, and gap adds space between them. */
 #search-form {
   display: flex;
   flex-wrap: wrap;
@@ -59,6 +73,8 @@ body {
   justify-content: center;
 }
 
+/* Shared look for the text box and all buttons. font: inherit makes them use the page font
+   instead of the browser's default form font. */
 input, button {
   font: inherit;
   padding: 0.6rem 0.9rem;
@@ -66,17 +82,21 @@ input, button {
   border: 1px solid #5a4d3a;
 }
 
+/* Then the differences: a dark text box, gold buttons with a hand cursor, and a see-through "secondary" button. */
 input { background: var(--panel-bg); color: var(--text); min-width: 14rem; }
 button { background: var(--accent); color: #1b1712; cursor: pointer; font-weight: 600; }
 button.secondary { background: transparent; color: var(--muted); }
 
+/* The status message. min-height keeps a line of space reserved so the page doesn't jump when text appears. */
 #status { color: var(--muted); min-height: 1.5em; }
 
 /* ---------- Results ---------- */
+/* The results column fills the width but stops at 30rem, so it stays a neat column on big screens. */
 main { width: 100%; max-width: 30rem; }
 main h2 { text-align: center; margin-bottom: 0.25rem; }
 #overall { text-align: center; color: var(--muted); margin-top: 0; }
 
+/* The tab bar: buttons in a row that wraps on small screens. */
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -84,6 +104,7 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   margin-bottom: 1rem;
 }
 
+/* Each tab button. flex: 1 1 auto lets the buttons stretch to share the row evenly. */
 .tabs button {
   flex: 1 1 auto;
   background: var(--panel-bg);
@@ -91,9 +112,12 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   font-size: 0.85rem;
 }
 
+/* The selected tab turns gold. [aria-selected="true"] matches by attribute, which app.js sets on the active tab. */
 .tabs button[aria-selected="true"] { background: var(--accent); color: #1b1712; }
 
 /* ---------- Skill grid: 3 wide x 8 tall ---------- */
+/* CSS grid with 3 equal columns. 1fr means "one share of the free space".
+   Rows are created automatically as tiles are added. */
 .skill-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -109,6 +133,8 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   background: transparent;
 }
 
+/* The visible inside of each tile: icon on the left, number on the right.
+   justify-content: space-between pushes them to opposite ends. */
 .tile-inner {
   display: flex;
   align-items: center;
@@ -117,18 +143,25 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   height: 3.5rem;
   padding: 0 0.7rem;
   border-radius: 7px;
+  /* Starts grey until the wave reaches it. */
   background: var(--tile-empty);
   /* --delay is set per tile in app.js from its row and column. */
+  /* transition fades the background to its new color over 400ms, starting after this tile's delay. */
   transition: background-color 400ms ease var(--delay, 0ms);
 }
 
+/* Small icon size, plus pixelated so the pixel-art icons stay sharp instead of blurry when scaled. */
 .tile .icon { width: 25px; height: 25px; image-rendering: pixelated; }
+/* The number: bold, with a small black shadow so it reads on any band color. */
 .tile .value { font-size: 1.15rem; font-weight: 700; text-shadow: 1px 1px 0 #000; }
+/* The big 99 icon is hidden by default (display: none). A rule further down shows it for 99s. */
 .tile .big-icon { display: none; height: 38px; margin: 0 auto; image-rendering: pixelated; }
 
 /* The wave: once the grid is revealed, each tile pops after its own delay. */
+/* "both" keeps the start of the animation applied during the delay, and the end applied after it finishes. */
 .skill-grid.revealed .tile { animation: pop 500ms ease var(--delay, 0ms) both; }
 
+/* The "pop" animation: grow to 112% size about halfway through, then shrink back. */
 @keyframes pop {
   0%   { transform: scale(1); }
   45%  { transform: scale(1.12); }
@@ -136,6 +169,7 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
 }
 
 /* Band colors only apply after the reveal, so the wave "paints" them in. */
+/* Each line matches tiles by their data-band="..." attribute (set in app.js) and gives them that band's color. */
 .skill-grid.revealed .tile[data-band="0"] .tile-inner { background-color: var(--band-0); }
 .skill-grid.revealed .tile[data-band="1"] .tile-inner { background-color: var(--band-1); }
 .skill-grid.revealed .tile[data-band="2"] .tile-inner { background-color: var(--band-2); }
@@ -151,29 +185,40 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
 /* ---------- Level 99: rainbow border ----------
    @property lets the browser animate a custom property, so the
    gradient's starting angle can spin. */
+/* This registers --angle as a real angle type that starts at 0deg. Without this,
+   the browser couldn't smoothly animate it between values. */
 @property --angle {
   syntax: "<angle>";
   initial-value: 0deg;
   inherits: false;
 }
 
+/* For 99s, the outer 3px frame becomes a rainbow. A conic-gradient sweeps colors around
+   a center point like a color wheel, starting from --angle. Only the 3px of padding
+   shows it, because .tile-inner covers the middle. */
 .skill-grid.revealed .tile[data-band="max"] {
   background: conic-gradient(from var(--angle),
     #ff5f5f, #ffb35f, #fff35f, #5fff8f, #5fd7ff, #a35fff, #ff5f5f);
+  /* A soft white glow around the tile. */
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+  /* Two animations at once: the same pop as other tiles, plus a spin that loops forever. */
   animation:
     pop 500ms ease var(--delay, 0ms) both,
     spin 4s linear var(--delay, 0ms) infinite;
 }
 
+/* The spin animation turns --angle from 0deg to 360deg, which rotates the rainbow. */
 @keyframes spin { to { --angle: 360deg; } }
 
 /* In the Levels view a 99 shows the big icon instead of the number. */
+/* The first rule hides the small icon and number. The second shows the big icon.
+   Both only apply when the grid's data-view is "level", so Ranks and XP still show numbers. */
 .skill-grid[data-view="level"].revealed .tile[data-band="max"] .icon,
 .skill-grid[data-view="level"].revealed .tile[data-band="max"] .value { display: none; }
 .skill-grid[data-view="level"].revealed .tile[data-band="max"] .big-icon { display: block; }
 
 /* ---------- Bosses, activities, collection log ---------- */
+/* Remove the default bullet points and indent, and stack the rows with a small gap. */
 .score-list {
   list-style: none;
   padding: 0;
@@ -182,6 +227,7 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   gap: 0.35rem;
 }
 
+/* Each row: the name on the left and the score on the right, on a dark rounded box. */
 .score-list li {
   display: flex;
   justify-content: space-between;
@@ -190,8 +236,10 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   border-radius: 6px;
 }
 
+/* The rank number is smaller and dimmer than the score. */
 .score-list .rank { color: var(--muted); font-size: 0.85rem; }
 
+/* The big centered card showing the collection log count. */
 .collection-card {
   background: var(--panel-bg);
   padding: 1.5rem;
@@ -200,9 +248,12 @@ main h2 { text-align: center; margin-bottom: 0.25rem; }
   font-size: 1.4rem;
 }
 
+/* Small grey text for notes. */
 .note { color: var(--muted); font-size: 0.85rem; }
 
 /* Respect people who turn off animations in their OS settings. */
+/* @media rules only apply when their condition is true. Here that means the user has asked
+   for less motion, so the pop, spin and color fade are switched off. */
 @media (prefers-reduced-motion: reduce) {
   .skill-grid.revealed .tile { animation: none !important; }
   .tile-inner { transition: none; }
